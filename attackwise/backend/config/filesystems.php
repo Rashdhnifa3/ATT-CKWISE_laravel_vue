@@ -33,8 +33,14 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            // No file serving or signed-upload routes (storage/{path}): the API is read-only.
-            'serve' => false,
+            'serve' => true,
+            'throw' => false,
+            'report' => false,
+        ],
+
+        'attack' => [
+            'driver' => 'local',
+            'root' => storage_path('app/attack'),
             'throw' => false,
             'report' => false,
         ],

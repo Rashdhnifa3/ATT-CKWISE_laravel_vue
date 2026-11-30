@@ -1,0 +1,32 @@
+/* Page-level defaults (carried over from the previous Angular version). */
+html,
+body {
+  margin: 0;
+}
+
+body {
+  overflow-y: scroll;
+  background: oklch(0.15 0.025 265);
+}
+
+/* Icon host styles (were the Angular icon component's :host styles). */
+.aw-icon {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.aw-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media print {
+  @page {
+    size: A3;
+    margin: 0;
+  }
+}

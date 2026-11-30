@@ -3,30 +3,18 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Services\Attack\AttackDataService;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Services\AttackDataService;
+use Symfony\Component\HttpFoundation\Response;
 
-/**
- * GET /api/v1/attack/bundles/{domain}/{version} → {"data": <original STIX bundle>}
- * The cached bundle bytes are streamed unchanged inside the envelope (no re-encoding), so every
- * STIX field is preserved and large bundles do not need to be decoded in PHP.
- */
 final class AttackBundleController extends Controller
 {
-    public function __invoke(AttackDataService $attack, string $domain, string $version): StreamedResponse
+    public function __invoke(string $domain, string $version, AttackDataService $attack): Response
     {
-        $bundle = $attack->bundle($domain, $version);
-        $path = $bundle['path'];
+        $path = $attack->bundlePath($domain, $version);
 
-        return response()->stream(function () use ($path): void {
-            echo '{"data":';
-            readfile($path);
-            echo '}';
-        }, 200, [
+        return $attack->disk()->response($path, null, [
             'Content-Type' => 'application/json',
-            'X-Attack-Version' => $bundle['version'],
-            'X-Attack-Cache' => $bundle['cache'],
-            'Cache-Control' => 'public, max-age=86400, immutable',
+            'Cache-Control' => 'public, max-age=86400',
         ]);
     }
 }

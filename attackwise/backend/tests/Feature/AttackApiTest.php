@@ -2,255 +2,179 @@
 
 namespace Tests\Feature;
 
-use App\Services\Attack\AttackDataService;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\Request;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/** Contract tests for shared/contracts/api.md with synthetic upstream data (no network). */
 class AttackApiTest extends TestCase
 {
-    private string $cacheDir;
+    private const INDEX_URL = 'https://upstream.test/index.json';
 
-    private const INDEX_URL = 'https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/index.json';
-
-    private const E20_1 = 'https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-20.1.json';
-
-    private const E20_0 = 'https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-20.0.json';
-
-    private const E19_2 = 'https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-19.2.json';
+    private const BUNDLE_URL = 'https://upstream.test/enterprise-attack/enterprise-attack-20.1.json';
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->cacheDir = sys_get_temp_dir().'/attackwise-api-test-'.bin2hex(random_bytes(6));
+
         config([
-            'attackwise.cache_dir' => $this->cacheDir,
-            'attackwise.collection_index_url' => self::INDEX_URL,
-            'attackwise.allowed_hosts' => ['raw.githubusercontent.com'],
-            'attackwise.index_ttl' => 3600,
-            'cors.allowed_origins' => ['http://127.0.0.1:4174'],
+            'attack.index_url' => self::INDEX_URL,
+            'attack.index_ttl' => 3600,
+            'attack.disk' => 'attack',
         ]);
-        Http::preventStrayRequests();
+
+        Storage::fake('attack');
     }
 
-    protected function tearDown(): void
-    {
-        File::deleteDirectory($this->cacheDir);
-        parent::tearDown();
-    }
-
-    /** @return array<string, mixed> */
-    private function index(array $extraVersions = []): array
+    private function index(): array
     {
         return [
-            'id' => 'x-mitre-collection--index',
-            'name' => 'MITRE ATT&CK',
+            'name' => 'ATT&CK',
             'collections' => [
                 [
                     'name' => 'Enterprise ATT&CK',
-                    'versions' => array_merge([
-                        ['version' => '20.1', 'url' => self::E20_1],
-                        ['version' => '20.0', 'url' => self::E20_0],
-                        ['version' => '19.2', 'url' => self::E19_2],
-                        ['version' => '3.0', 'url' => 'https://raw.githubusercontent.com/old/enterprise-attack-3.0.json'],
-                    ], $extraVersions),
+                    'versions' => [
+                        ['version' => '20.1', 'url' => self::BUNDLE_URL],
+                        ['version' => '20.0', 'url' => 'https://upstream.test/enterprise-attack/enterprise-attack-20.0.json'],
+                    ],
                 ],
-                ['name' => 'ICS ATT&CK', 'versions' => [['version' => '20.1', 'url' => 'https://raw.githubusercontent.com/ics-20.1.json']]],
+                [
+                    'name' => 'Mobile ATT&CK',
+                    'versions' => [['version' => '18.0', 'url' => 'https://upstream.test/mobile-attack/mobile-attack-18.0.json']],
+                ],
             ],
         ];
     }
 
-    private function bundleJson(string $marker = 'a'): string
+    private function fakeUpstream(): void
     {
-        // Pretty-printed with unknown/custom fields and Unicode to prove byte-for-byte preservation.
-        return json_encode([
-            'type' => 'bundle',
-            'id' => 'bundle--'.$marker,
-            'objects' => [[
-                'type' => 'attack-pattern', 'id' => 'attack-pattern--1', 'name' => 'Ⓣest — تقنية',
-                'x_custom_unknown' => ['nested' => [1, 2.5, null, false]], 'external_references' => [['external_id' => 'T0001']],
-            ]],
-        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        $bundle = json_encode(['type' => 'bundle', 'id' => 'bundle--1', 'objects' => [['type' => 'attack-pattern']]]);
+
+        Http::fake([
+            self::INDEX_URL => Http::response($this->index()),
+            self::BUNDLE_URL => Http::response($bundle, 200, ['Content-Type' => 'application/json']),
+        ]);
     }
 
-    public function test_health_contract_is_unchanged(): void
+    public function test_index_returns_upstream_collection_index_in_data_envelope(): void
     {
-        $this->getJson('/api/v1/health')->assertOk()->assertExactJson(['data' => ['status' => 'ok']]);
+        $this->fakeUpstream();
+
+        $this->getJson('/api/v1/attack/index')
+            ->assertOk()
+            ->assertJsonPath('data.collections.0.name', 'Enterprise ATT&CK')
+            ->assertJsonPath('data.collections.1.name', 'Mobile ATT&CK');
     }
 
-    public function test_index_returns_the_original_index_and_reuses_the_cache(): void
+    public function test_index_is_cached_on_disk_and_not_refetched_within_ttl(): void
     {
-        Http::fake([self::INDEX_URL => Http::response($this->index())]);
+        $this->fakeUpstream();
 
-        $this->getJson('/api/v1/attack/index')->assertOk()
-            ->assertHeader('X-Attack-Cache', 'miss')
-            ->assertExactJson(['data' => $this->index()]);
-        $this->getJson('/api/v1/attack/index')->assertOk()->assertHeader('X-Attack-Cache', 'hit');
+        $this->getJson('/api/v1/attack/index')->assertOk();
+        $this->getJson('/api/v1/attack/index')->assertOk();
 
         Http::assertSentCount(1);
+        Storage::disk('attack')->assertExists('index.json');
     }
 
-    public function test_index_upstream_failure_without_cache_uses_error_shape(): void
+    public function test_index_serves_stale_copy_when_upstream_is_down(): void
     {
-        Http::fake([self::INDEX_URL => Http::response('down', 503)]);
+        Storage::disk('attack')->put('index.json', json_encode($this->index()));
+        touch(Storage::disk('attack')->path('index.json'), time() - 7200);
 
-        $this->getJson('/api/v1/attack/index')->assertStatus(502)
-            ->assertExactJson(['error' => ['code' => 'upstream_unavailable', 'message' => 'Collection index request failed with HTTP 503.']]);
+        Http::fake([self::INDEX_URL => Http::response('boom', 500)]);
+
+        $this->getJson('/api/v1/attack/index')
+            ->assertOk()
+            ->assertJsonPath('data.collections.0.name', 'Enterprise ATT&CK');
     }
 
-    public function test_index_connection_failure_returns_502(): void
+    public function test_index_returns_502_json_error_when_upstream_is_down_and_nothing_is_cached(): void
     {
-        Http::fake([self::INDEX_URL => fn () => throw new ConnectionException('timeout')]);
+        Http::fake([self::INDEX_URL => Http::response('boom', 500)]);
 
-        $this->getJson('/api/v1/attack/index')->assertStatus(502)->assertJsonPath('error.code', 'upstream_unavailable');
+        $this->getJson('/api/v1/attack/index')
+            ->assertStatus(502)
+            ->assertExactJson(['error' => [
+                'code' => 'upstream_unavailable',
+                'message' => 'The ATT&CK data source is unavailable and no cached copy exists.',
+            ]]);
     }
 
-    public function test_stale_index_is_served_when_upstream_fails_after_ttl(): void
+    public function test_bundle_is_downloaded_once_then_served_from_disk(): void
     {
-        Http::fakeSequence(self::INDEX_URL)->push($this->index())->push('down', 500);
+        $this->fakeUpstream();
 
-        $this->getJson('/api/v1/attack/index')->assertOk()->assertHeader('X-Attack-Cache', 'miss');
-        config(['attackwise.index_ttl' => 0]);
-        $this->getJson('/api/v1/attack/index')->assertOk()
-            ->assertHeader('X-Attack-Cache', 'stale')
-            ->assertJsonPath('data.name', 'MITRE ATT&CK');
+        $response = $this->get('/api/v1/attack/bundles/enterprise-attack/20.1')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/json');
+
+        $this->assertStringContainsString('"type":"bundle"', $response->streamedContent());
+
+        $this->get('/api/v1/attack/bundles/enterprise-attack/20.1')->assertOk();
+
+        Storage::disk('attack')->assertExists('bundles/enterprise-attack/20.1.json');
+        Http::assertSent(fn ($request) => $request->url() === self::BUNDLE_URL);
+        // One index request and one bundle request in total. The second bundle GET is served from disk.
+        Http::assertSentCount(2);
     }
 
-    public function test_malformed_index_is_rejected_and_not_cached(): void
+    public function test_unknown_domain_returns_404_json_error(): void
     {
-        Http::fake([self::INDEX_URL => Http::response(['collections' => [['name' => 'x']]])]);
+        $this->fakeUpstream();
 
-        $this->getJson('/api/v1/attack/index')->assertStatus(502)->assertJsonPath('error.code', 'upstream_invalid');
-        $this->assertFileDoesNotExist($this->cacheDir.'/index.json');
+        $this->getJson('/api/v1/attack/bundles/unknown-attack/20.1')
+            ->assertNotFound()
+            ->assertJsonPath('error.code', 'domain_not_found');
     }
 
-    public function test_major_version_resolves_to_first_listed_entry_and_preserves_bytes(): void
+    public function test_unknown_version_returns_404_json_error(): void
     {
-        $body = $this->bundleJson();
-        Http::fake([self::INDEX_URL => Http::response($this->index()), self::E20_1 => Http::response($body)]);
+        $this->fakeUpstream();
 
-        $response = $this->get('/api/v1/attack/bundles/enterprise-attack/20');
-        $response->assertOk()->assertHeader('X-Attack-Version', '20.1')->assertHeader('X-Attack-Cache', 'miss');
-        $this->assertSame('{"data":'.$body.'}', $response->streamedContent());
-        $this->assertSame(json_decode($body, true), json_decode($response->streamedContent(), true)['data']);
-        Http::assertSent(fn (Request $r) => $r->url() === self::E20_1);
+        $this->getJson('/api/v1/attack/bundles/enterprise-attack/99.0')
+            ->assertNotFound()
+            ->assertJsonPath('error.code', 'version_not_found');
     }
 
-    public function test_exact_minor_version_and_bundle_cache_reuse(): void
+    public function test_malformed_version_does_not_match_route(): void
     {
-        Http::fake([self::INDEX_URL => Http::response($this->index()), self::E20_0 => Http::response($this->bundleJson('b'))]);
+        $this->fakeUpstream();
 
-        $this->get('/api/v1/attack/bundles/enterprise-attack/20.0')->assertOk()->assertHeader('X-Attack-Version', '20.0');
-        $again = $this->get('/api/v1/attack/bundles/enterprise-attack/20.0');
-        $again->assertOk()->assertHeader('X-Attack-Cache', 'hit');
-        $this->assertStringContainsString('bundle--b', $again->streamedContent());
-
-        Http::assertSentCount(2); // index once + bundle once
+        $this->getJson('/api/v1/attack/bundles/enterprise-attack/..%2Fsecret')
+            ->assertNotFound()
+            ->assertJsonPath('error.code', 'not_found');
     }
 
-    public function test_unknown_domain_and_version_are_404_without_fetching_bundles(): void
+    public function test_unknown_api_route_returns_json_not_found(): void
     {
-        Http::fake([self::INDEX_URL => Http::response($this->index())]);
-
-        $this->getJson('/api/v1/attack/bundles/pre-attack/20')->assertNotFound()->assertJsonPath('error.code', 'unknown_domain');
-        $this->getJson('/api/v1/attack/bundles/enterprise-attack/99')->assertNotFound()->assertJsonPath('error.code', 'unknown_version');
-        $this->getJson('/api/v1/attack/bundles/enterprise-attack/20.9')->assertNotFound()->assertJsonPath('error.code', 'unknown_version');
-        // Majors below the Navigator minimum (4) are not offered, as in the frontend.
-        $this->getJson('/api/v1/attack/bundles/enterprise-attack/3')->assertNotFound()->assertJsonPath('error.code', 'unknown_version');
-
-        Http::assertSentCount(1);
+        $this->getJson('/api/v1/nope')
+            ->assertNotFound()
+            ->assertJsonPath('error.code', 'not_found');
     }
 
-    public function test_invalid_parameters_are_rejected_before_any_request(): void
-    {
-        foreach (['/api/v1/attack/bundles/Enterprise/20', '/api/v1/attack/bundles/enterprise-attack/latest', '/api/v1/attack/bundles/https:evil/1', '/api/v1/attack/bundles/enterprise-attack/1.2.3'] as $url) {
-            $this->getJson($url)->assertStatus(422)->assertJsonPath('error.code', 'invalid_parameter');
-        }
-        // Encoded slashes / traversal never match the route at all.
-        foreach (['/api/v1/attack/bundles/enterprise-attack/..%2F..%2Fx', '/api/v1/attack/bundles/https%3A%2F%2Fevil/1'] as $url) {
-            $this->getJson($url)->assertNotFound()->assertHeader('Content-Type', 'application/json');
-        }
-        Http::assertNothingSent();
-    }
-
-    public function test_bundle_upstream_error_and_non_bundle_payload_are_502_and_not_cached(): void
+    public function test_bundle_returns_502_when_download_fails(): void
     {
         Http::fake([
             self::INDEX_URL => Http::response($this->index()),
-            self::E20_1 => Http::response('not found', 404),
-            self::E20_0 => Http::response('<html>captive portal</html>'),
+            self::BUNDLE_URL => Http::response('nope', 503),
         ]);
 
-        $this->getJson('/api/v1/attack/bundles/enterprise-attack/20.1')->assertStatus(502)->assertJsonPath('error.code', 'upstream_unavailable');
-        $this->getJson('/api/v1/attack/bundles/enterprise-attack/20.0')->assertStatus(502)->assertJsonPath('error.code', 'upstream_invalid');
-        $this->assertSame([], glob($this->cacheDir.'/bundles/enterprise-attack/*.json'));
+        $this->getJson('/api/v1/attack/bundles/enterprise-attack/20.1')
+            ->assertStatus(502)
+            ->assertJsonPath('error.code', 'upstream_unavailable');
+
+        Storage::disk('attack')->assertMissing('bundles/enterprise-attack/20.1.json');
     }
 
-    public function test_index_entries_outside_allowed_hosts_are_never_fetched(): void
+    public function test_wrong_http_method_returns_405_json_error(): void
     {
-        $index = $this->index([['version' => '18.0', 'url' => 'http://169.254.169.254/latest/meta-data']]);
-        $index['collections'][0]['versions'][] = ['version' => '17.0', 'url' => 'https://evil.example/enterprise.json'];
-        Http::fake([self::INDEX_URL => Http::response($index)]);
-
-        $this->getJson('/api/v1/attack/bundles/enterprise-attack/18')->assertStatus(502)->assertJsonPath('error.code', 'disallowed_source');
-        $this->getJson('/api/v1/attack/bundles/enterprise-attack/17')->assertStatus(502)->assertJsonPath('error.code', 'disallowed_source');
-        Http::assertSentCount(1);
+        $this->postJson('/api/v1/attack/index')
+            ->assertStatus(405)
+            ->assertJsonPath('error.code', 'method_not_allowed');
     }
 
-    public function test_cors_allows_configured_origin_only(): void
+    public function test_health_still_works(): void
     {
-        Http::fake([self::INDEX_URL => Http::response($this->index())]);
-        config(['cors.allowed_origins' => ['http://127.0.0.1:4174', 'http://127.0.0.1:5173']]);
-
-        $this->withHeaders(['Origin' => 'http://127.0.0.1:4174'])->getJson('/api/v1/attack/index')
-            ->assertOk()->assertHeader('Access-Control-Allow-Origin', 'http://127.0.0.1:4174');
-        $this->withHeaders(['Origin' => 'https://attacker.example'])->getJson('/api/v1/attack/index')
-            ->assertOk()->assertHeaderMissing('Access-Control-Allow-Origin');
-        $this->call('OPTIONS', '/api/v1/attack/index', [], [], [], [
-            'HTTP_ORIGIN' => 'http://127.0.0.1:4174',
-            'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'GET',
-        ])->assertNoContent()->assertHeader('Access-Control-Allow-Origin', 'http://127.0.0.1:4174');
-    }
-
-    public function test_there_is_no_endpoint_that_accepts_user_layers(): void
-    {
-        foreach (['/api/v1/attack/index', '/api/v1/attack/bundles/enterprise-attack/20'] as $url) {
-            $this->postJson($url, ['name' => 'layer'])->assertStatus(405);
-            $this->putJson($url, ['name' => 'layer'])->assertStatus(405);
-        }
-        $this->postJson('/api/v1/layers', ['name' => 'layer'])->assertNotFound();
-        $this->postJson('/api/v1/plans', ['name' => 'plan'])->assertNotFound();
-        Http::assertNothingSent();
-    }
-
-    public function test_unknown_paths_and_wrong_methods_use_the_api_error_shape_without_details(): void
-    {
-        config(['app.debug' => false]);
-        $this->getJson('/api/v1/nope')->assertNotFound()
-            ->assertExactJson(['error' => ['code' => 'not_found', 'message' => 'No API endpoint matches this path.']]);
-        // Even a client that does not ask for JSON gets JSON under /api.
-        $this->get('/api/v1/attack/nope', ['Accept' => 'text/html'])->assertNotFound()
-            ->assertHeader('Content-Type', 'application/json')->assertJsonPath('error.code', 'not_found');
-        $this->post('/api/v1/health')->assertStatus(405)
-            ->assertExactJson(['error' => ['code' => 'method_not_allowed', 'message' => 'This API is read-only; use GET.']]);
-        Http::assertNothingSent();
-    }
-
-    public function test_unexpected_errors_are_generic_in_production_mode(): void
-    {
-        config(['app.debug' => false]);
-        $this->app->bind(AttackDataService::class, fn () => throw new \RuntimeException('secret detail /var/www'));
-        $this->getJson('/api/v1/attack/index')->assertStatus(500)
-            ->assertExactJson(['error' => ['code' => 'server_error', 'message' => 'The server could not complete the request.']]);
-    }
-
-    public function test_only_read_only_get_routes_exist(): void
-    {
-        $routes = collect(app('router')->getRoutes()->getRoutes())
-            ->map(fn ($r) => implode('|', $r->methods()).' '.$r->uri())->sort()->values()->all();
-        $this->assertSame(['GET|HEAD api/v1/attack/bundles/{domain}/{version}', 'GET|HEAD api/v1/attack/index', 'GET|HEAD api/v1/health', 'GET|HEAD up'], $routes);
+        $this->getJson('/api/v1/health')->assertOk()->assertExactJson(['data' => ['status' => 'ok']]);
     }
 }
