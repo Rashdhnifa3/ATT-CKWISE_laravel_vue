@@ -38,6 +38,13 @@ return [
             'report' => false,
         ],
 
+        'attack' => [
+            'driver' => 'local',
+            'root' => storage_path('app/attack'),
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

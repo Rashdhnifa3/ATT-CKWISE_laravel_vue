@@ -1,0 +1,1365 @@
+/* Planning screens, scoped under .wise-planning (carried over from the previous Angular version). */
+.wise-planning {
+  /* Requested tactic focus, severity coloring, selection-only defenses and report chart. */
+}
+.wise-planning {
+  display: block;
+}
+.wise-planning * {
+  box-sizing: border-box;
+}
+.wise-planning .planner {
+  font: 13px/1.5 var(--aw-font);
+  color: var(--foreground);
+  padding-bottom: 100px;
+}
+.wise-planning button, .wise-planning input, .wise-planning select, .wise-planning textarea {
+  font: inherit;
+  color: inherit;
+}
+.wise-planning button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: transparent;
+  border-radius: 6px;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 200ms, border-color 200ms;
+}
+.wise-planning button:hover {
+  background: var(--secondary);
+  border-color: color-mix(in oklab, var(--primary) 50%, transparent);
+}
+.wise-planning button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.wise-planning button:focus-visible, .wise-planning input:focus-visible, .wise-planning select:focus-visible, .wise-planning textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.wise-planning input, .wise-planning select, .wise-planning textarea {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  max-width: 100%;
+}
+.wise-planning h1, .wise-planning h2, .wise-planning h3, .wise-planning p {
+  margin: 0;
+}
+.wise-planning small {
+  color: var(--muted-foreground);
+}
+.wise-planning .glass {
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+}
+.wise-planning .primary {
+  background: linear-gradient(to right, var(--primary), var(--violet));
+  color: var(--primary-foreground);
+  font-weight: 600;
+  border: 0;
+  box-shadow: var(--aw-shadow);
+  padding: 8px 16px;
+}
+.wise-planning .primary:hover {
+  background: var(--primary);
+}
+.wise-planning .attack-page {
+  max-width: 1600px;
+  margin: auto;
+  padding: 16px;
+}
+.wise-planning .tactic-pills {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+.wise-planning .tactic-pills button {
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.wise-planning .tactic-pills aw-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--primary);
+}
+.wise-planning .tactic-pills b {
+  border-radius: 999px;
+  background: var(--primary);
+  color: white;
+  padding: 0 6px;
+  font: 10px var(--aw-mono);
+}
+.wise-planning .tactic-pills .selected {
+  border-color: color-mix(in oklab, var(--primary) 60%, transparent);
+  background: color-mix(in oklab, var(--primary) 15%, transparent);
+  color: var(--foreground);
+}
+.wise-planning .matrix-columns {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 16px;
+  scroll-snap-type: x proximity;
+  align-items: flex-start;
+}
+.wise-planning .tactic-column {
+  width: 240px;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  scroll-margin-inline-start: 16px;
+}
+.wise-planning .tactic-heading {
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.wise-planning .tactic-heading > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.wise-planning .tactic-heading > div > span {
+  border-radius: 6px;
+  background: var(--secondary);
+  padding: 2px 6px;
+  font: 10px var(--aw-mono);
+  color: var(--muted-foreground);
+}
+.wise-planning .tactic-heading aw-icon {
+  color: var(--primary);
+}
+.wise-planning .tactic-heading h2 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 4px;
+}
+.wise-planning .tactic-heading small {
+  font: 10px var(--aw-mono);
+}
+.wise-planning .technique-card {
+  position: relative;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.wise-planning .technique-card:hover {
+  border-color: color-mix(in oklab, var(--primary) 50%, transparent);
+}
+.wise-planning .technique-card.selected {
+  border-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  box-shadow: var(--aw-shadow);
+}
+.wise-planning .technique-select {
+  display: block;
+  border: 0;
+  text-align: start;
+  width: 100%;
+  padding: 10px;
+  border-radius: 0;
+}
+.wise-planning .technique-select:hover {
+  background: transparent;
+}
+.wise-planning .technique-id {
+  font: 600 11px var(--aw-mono);
+  color: var(--primary);
+}
+.wise-planning .technique-select strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.375;
+  padding-inline-end: 20px;
+  margin-top: 2px;
+}
+.wise-planning .technique-select > small {
+  display: block;
+  font-size: 10px;
+}
+.wise-planning .selected-check {
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--violet));
+  color: white;
+}
+.wise-planning .selected-check aw-icon {
+  width: 12px;
+  height: 12px;
+}
+.wise-planning .platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.wise-planning .platforms > span {
+  border-radius: 4px;
+  background: var(--secondary);
+  padding: 2px 6px;
+  font-size: 9px;
+  color: var(--muted-foreground);
+}
+.wise-planning .card-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 8px;
+}
+.wise-planning .card-options:has(button) {
+  padding-bottom: 6px;
+}
+.wise-planning .card-options button, .wise-planning .subtechniques button {
+  font-size: 10px;
+  padding: 3px 4px;
+  color: var(--muted-foreground);
+  border-color: transparent;
+}
+.wise-planning .subtechniques {
+  padding: 4px 8px;
+  border-top: 1px solid var(--border);
+}
+.wise-planning .subtechniques > div {
+  border-bottom: 1px solid var(--border);
+}
+.wise-planning .child-select {
+  width: 100%;
+  text-align: start;
+  justify-content: flex-start;
+}
+.wise-planning .child-select span {
+  font-family: var(--aw-mono);
+  color: var(--primary);
+}
+.wise-planning .load-more {
+  width: 100%;
+  font-size: 11px;
+}
+.wise-planning .defense-page, .wise-planning .report-page {
+  max-width: 1400px;
+  margin: auto;
+  padding: 20px 16px;
+}
+.wise-planning .defense-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.wise-planning .defense-stats article {
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+.wise-planning .defense-stats small {
+  font-size: 11px;
+  display: block;
+}
+.wise-planning .defense-stats strong {
+  font-size: 24px;
+  display: block;
+}
+.wise-planning .success {
+  color: var(--success);
+}
+.wise-planning .warning {
+  color: var(--warning);
+}
+.wise-planning .danger {
+  color: var(--danger);
+}
+.wise-planning .defense-grid {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.wise-planning .attack-list {
+  display: grid;
+  gap: 8px;
+}
+.wise-planning .attack-list > button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  text-align: start;
+}
+.wise-planning .attack-list > button.active {
+  border-color: var(--primary);
+  box-shadow: var(--aw-shadow);
+}
+.wise-planning .attack-list > button > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wise-planning .attack-list strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+.wise-planning .attack-list small {
+  display: block;
+  font-size: 11px;
+  margin-top: 2px;
+}
+.wise-planning .status {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid color-mix(in oklab, var(--danger) 40%, transparent);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  background: color-mix(in oklab, var(--danger) 15%, transparent);
+  color: var(--danger);
+}
+.wise-planning .status[data-status=covered] {
+  color: var(--success);
+  background: color-mix(in oklab, var(--success) 15%, transparent);
+  border-color: color-mix(in oklab, var(--success) 40%, transparent);
+}
+.wise-planning .status[data-status=partial] {
+  color: var(--warning);
+  background: color-mix(in oklab, var(--warning) 15%, transparent);
+  border-color: color-mix(in oklab, var(--warning) 40%, transparent);
+}
+.wise-planning .defense-details {
+  border-radius: 16px;
+  padding: 20px;
+  position: sticky;
+  top: 80px;
+}
+.wise-planning .details-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wise-planning .details-heading h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+.wise-planning .details-heading small {
+  font-size: 12px;
+}
+.wise-planning .defense-details h3 {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted-foreground);
+  margin: 20px 0 8px;
+}
+.wise-planning .mitigation {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: color-mix(in oklab, var(--background) 40%, transparent);
+  margin-bottom: 8px;
+}
+.wise-planning .mitigation > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wise-planning .mitigation strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.wise-planning .mitigation-id {
+  font: 11px var(--aw-mono);
+  color: var(--violet);
+}
+.wise-planning .mitigation p {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin-top: 4px;
+}
+.wise-planning .mitigation small {
+  font-size: 10px;
+}
+.wise-planning .status-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.wise-planning .status-picker button {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  color: var(--muted-foreground);
+}
+.wise-planning .status-picker aw-icon {
+  width: 13px;
+  height: 13px;
+}
+.wise-planning .status-picker .active[data-status=full] {
+  color: var(--success);
+  border-color: var(--success);
+  background: color-mix(in oklab, var(--success) 20%, transparent);
+}
+.wise-planning .status-picker .active[data-status=partial] {
+  color: var(--warning);
+  border-color: var(--warning);
+  background: color-mix(in oklab, var(--warning) 20%, transparent);
+}
+.wise-planning .status-picker .active[data-status=none] {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: color-mix(in oklab, var(--danger) 20%, transparent);
+}
+.wise-planning .custom-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20px 0 8px;
+  gap: 8px;
+}
+.wise-planning .custom-heading h3 {
+  margin: 0;
+}
+.wise-planning .custom-heading button {
+  color: var(--primary);
+  border-color: color-mix(in oklab, var(--primary) 50%, transparent);
+  font-size: 12px;
+}
+.wise-planning .mitigation.custom {
+  border-color: color-mix(in oklab, var(--violet) 40%, transparent);
+  background: color-mix(in oklab, var(--violet) 5%, transparent);
+}
+.wise-planning .custom-editor {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.wise-planning .custom-editor label {
+  display: block;
+  margin: 12px 0;
+  font-size: 12px;
+}
+.wise-planning .custom-editor input, .wise-planning .custom-editor select, .wise-planning .custom-editor textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.wise-planning .report-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.wise-planning .report-heading h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+.wise-planning .report-heading button {
+  font-size: 14px;
+  padding: 10px 20px;
+}
+.wise-planning .report-grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 16px;
+}
+.wise-planning .coverage-gauge {
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+.wise-planning .gauge {
+  width: 192px;
+  height: 192px;
+  position: relative;
+}
+.wise-planning .gauge svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.wise-planning .gauge > div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.wise-planning .gauge strong {
+  font-size: 36px;
+  font-weight: 800;
+}
+.wise-planning .gauge small {
+  font-size: 11px;
+}
+.wise-planning .posture {
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 4px 12px;
+  background: var(--secondary);
+  margin-top: 16px;
+}
+.wise-planning .gauge-counts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  gap: 8px;
+  text-align: center;
+  margin-top: 20px;
+}
+.wise-planning .gauge-counts strong {
+  display: block;
+  font-size: 20px;
+}
+.wise-planning .gauge-counts small {
+  font-size: 10px;
+}
+.wise-planning .tactic-chart {
+  border-radius: 16px;
+  padding: 20px;
+}
+.wise-planning .tactic-chart h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.wise-planning .chart-row {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr) 42px;
+  gap: 10px;
+  align-items: center;
+  min-height: 46px;
+}
+.wise-planning .chart-row > span {
+  font-size: 12px;
+  text-align: end;
+}
+.wise-planning .chart-row > b {
+  font: 11px var(--aw-mono);
+  color: var(--muted-foreground);
+}
+.wise-planning .chart-track {
+  height: 22px;
+  background: repeating-linear-gradient(to right, transparent 0, transparent calc(25% - 1px), var(--border) calc(25% - 1px), var(--border) 25%);
+}
+.wise-planning .chart-track > div {
+  height: 22px;
+  border-radius: 0 8px 8px 0;
+  min-width: 3px;
+}
+.wise-planning .chart-axis {
+  display: flex;
+  justify-content: space-between;
+  font: 11px var(--aw-mono);
+  color: var(--muted-foreground);
+  margin-left: 200px;
+  margin-right: 52px;
+}
+.wise-planning .report-table {
+  border-radius: 16px;
+  overflow-x: auto;
+  margin-top: 16px;
+}
+.wise-planning table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+.wise-planning th, .wise-planning td {
+  padding: 12px;
+  text-align: start;
+  border-bottom: 1px solid var(--border);
+}
+.wise-planning th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.wise-planning td:nth-child(3) {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.wise-planning .score-link {
+  font-size: 11px;
+  border: 0;
+  color: var(--muted-foreground);
+  padding: 4px;
+}
+.wise-planning .report-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.wise-planning .score-drawer {
+  position: fixed;
+  inset-inline-end: 16px;
+  top: 130px;
+  width: 320px;
+  max-height: calc(100dvh - 240px);
+  overflow-y: auto;
+  border-radius: 16px;
+  padding: 20px;
+  z-index: 45;
+  box-shadow: 0 16px 60px rgba(0, 0, 0, 0.6);
+  background: var(--popover);
+}
+.wise-planning .drawer-heading {
+  display: flex;
+  justify-content: space-between;
+  color: var(--primary);
+  margin-bottom: 12px;
+}
+.wise-planning .drawer-heading button {
+  padding: 3px;
+  border: 0;
+}
+.wise-planning .score-drawer h2 {
+  font-size: 20px;
+  margin: 8px 0;
+}
+.wise-planning .score-drawer p {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin: 12px 0;
+}
+.wise-planning .score-drawer label {
+  display: block;
+  font-size: 12px;
+  margin: 16px 0 8px;
+}
+.wise-planning .score-drawer input[type=number] {
+  width: 80px;
+  font: 24px var(--aw-mono);
+}
+.wise-planning .score-drawer input[type=range] {
+  width: 100%;
+  accent-color: var(--primary);
+  margin-top: 16px;
+}
+.wise-planning .score-drawer form > button {
+  margin: 4px;
+  font-size: 12px;
+}
+.wise-planning .floating-bottom {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  padding: 0 16px 16px;
+  pointer-events: none;
+}
+.wise-planning .floating-bottom > .glass {
+  pointer-events: auto;
+  max-width: 896px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-radius: 16px;
+  padding: 12px 20px;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+}
+.wise-planning .floating-bottom strong {
+  display: block;
+  font-size: 24px;
+  line-height: 1;
+}
+.wise-planning .floating-bottom small {
+  font-size: 11px;
+}
+.wise-planning .bottom-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.wise-planning .bottom-actions > button {
+  font-size: 12px;
+}
+.wise-planning .bottom-actions > .primary {
+  font-size: 14px;
+}
+.wise-planning .draft-status {
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+.wise-planning .empty-state {
+  max-width: 576px;
+  text-align: center;
+  padding: 96px 16px;
+  margin: auto;
+}
+.wise-planning .empty-state > aw-icon {
+  width: 48px;
+  height: 48px;
+  color: var(--primary);
+}
+.wise-planning .empty-state h1 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-top: 16px;
+}
+.wise-planning .empty-state button {
+  margin-top: 24px;
+}
+.wise-planning .color-blind .chart-track > div {
+  background-image: repeating-linear-gradient(45deg, transparent 0 5px, rgba(0, 0, 0, 0.2666666667) 5px 7px);
+}
+@media (max-width: 1023px) {
+  .wise-planning .defense-grid, .wise-planning .report-grid {
+    grid-template-columns: 1fr;
+  }
+  .wise-planning .defense-details {
+    position: static;
+  }
+  .wise-planning .attack-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wise-planning .coverage-gauge {
+    max-width: 100%;
+  }
+  .wise-planning .score-drawer {
+    top: 160px;
+  }
+}
+@media (max-width: 600px) {
+  .wise-planning .attack-list {
+    grid-template-columns: 1fr;
+  }
+  .wise-planning .chart-row {
+    grid-template-columns: 100px minmax(0, 1fr) 36px;
+  }
+  .wise-planning .chart-axis {
+    margin-left: 110px;
+    margin-right: 46px;
+  }
+  .wise-planning .bottom-actions {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .wise-planning .bottom-actions > button {
+    font-size: 10px;
+  }
+  .wise-planning .bottom-actions > .primary {
+    font-size: 11px;
+  }
+  .wise-planning .draft-status {
+    display: none;
+  }
+  .wise-planning .floating-bottom > .glass {
+    padding: 10px;
+    gap: 8px;
+  }
+  .wise-planning .score-drawer {
+    width: calc(100% - 32px);
+    top: 130px;
+    max-height: calc(100dvh - 250px);
+  }
+  .wise-planning .report-heading h1 {
+    font-size: 20px;
+  }
+  .wise-planning .report-heading button {
+    font-size: 12px;
+  }
+  .wise-planning .defense-stats article {
+    padding: 12px;
+  }
+  .wise-planning .status {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wise-planning * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media print {
+  .wise-planning .floating-bottom, .wise-planning .score-drawer, .wise-planning .report-tools, .wise-planning .report-heading button {
+    display: none !important;
+  }
+  .wise-planning .planner {
+    padding: 0;
+  }
+  .wise-planning .report-page {
+    color: #111;
+  }
+  .wise-planning .glass {
+    background: white;
+    color: #111;
+    backdrop-filter: none;
+  }
+  .wise-planning .report-grid {
+    grid-template-columns: 250px 1fr;
+  }
+  .wise-planning .report-table {
+    overflow: visible;
+  }
+  .wise-planning th, .wise-planning td, .wise-planning small {
+    color: #333;
+  }
+  .wise-planning .status {
+    background: white;
+  }
+  .wise-planning .chart-row {
+    break-inside: avoid;
+  }
+}
+.wise-planning .mobile-search {
+  display: none;
+}
+@media (max-width: 1270px) {
+  .wise-planning .mobile-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0 10px;
+    margin-bottom: 12px;
+    color: var(--muted-foreground);
+  }
+  .wise-planning .mobile-search input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font-size: 12px;
+  }
+}
+.wise-planning .tactic-pills .active-filter {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: var(--aw-shadow);
+}
+.wise-planning .tactic-pills .active-filter aw-icon {
+  color: inherit;
+}
+.wise-planning .filtered-matrix {
+  display: block;
+  overflow: visible;
+}
+.wise-planning .filtered-matrix .tactic-column {
+  width: 100%;
+}
+.wise-planning .filtered-matrix .tactic-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+}
+.wise-planning .filtered-matrix .tactic-heading > div {
+  gap: 12px;
+}
+.wise-planning .filtered-matrix .tactic-heading h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.wise-planning .filtered-matrix .technique-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.wise-planning .filtered-matrix .technique-card {
+  margin: 0;
+  height: 100%;
+  min-height: 125px;
+}
+.wise-planning .filtered-matrix .technique-select {
+  min-height: 96px;
+}
+.wise-planning .filtered-matrix .load-more {
+  margin-top: 16px;
+}
+.wise-planning .filter-empty {
+  color: var(--muted-foreground);
+  padding: 24px;
+  text-align: center;
+}
+.wise-planning [data-risk=low] {
+  --risk-color:var(--success);
+}
+.wise-planning [data-risk=medium] {
+  --risk-color:var(--warning);
+}
+.wise-planning [data-risk=high] {
+  --risk-color:var(--danger);
+}
+.wise-planning .technique-card.selected[data-risk=low], .wise-planning .technique-card.selected[data-risk=medium], .wise-planning .technique-card.selected[data-risk=high] {
+  border-color: var(--risk-color);
+  background: color-mix(in oklab, var(--risk-color) 13%, var(--background));
+  box-shadow: 0 0 16px color-mix(in oklab, var(--risk-color) 13%, transparent);
+}
+.wise-planning .technique-card.selected:not([data-risk=missing]) .technique-id, .wise-planning .technique-card.selected:not([data-risk=missing]) .score-link {
+  color: var(--risk-color);
+}
+.wise-planning .subtechniques > div:not([data-risk=missing]), .wise-planning .report-table tr[data-risk=low], .wise-planning .report-table tr[data-risk=medium], .wise-planning .report-table tr[data-risk=high] {
+  background: color-mix(in oklab, var(--risk-color) 10%, var(--background));
+  box-shadow: inset 3px 0 var(--risk-color);
+}
+.wise-planning .report-table tr:not([data-risk=missing]) .score-link {
+  color: var(--risk-color);
+}
+.wise-planning .selection-note, .wise-planning .report-method, .wise-planning .results-count {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  margin: 8px 0 16px;
+  line-height: 1.8;
+}
+.wise-planning .defense-filters {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+.wise-planning .defense-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 10px;
+  min-width: 0;
+  color: var(--muted-foreground);
+}
+.wise-planning .defense-search input {
+  border: 0;
+  background: transparent;
+  min-width: 0;
+  width: 100%;
+  font-size: 12px;
+}
+.wise-planning .defense-filters select {
+  font-size: 12px;
+}
+.wise-planning .mitigation-title {
+  flex-wrap: wrap;
+}
+.wise-planning .mitigation-title strong {
+  flex: 1;
+  min-width: 120px;
+}
+.wise-planning .choose-defense {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.wise-planning .choose-defense[aria-pressed=true] {
+  border-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 15%, transparent);
+  color: var(--primary);
+}
+.wise-planning .mitigation.chosen {
+  border-color: color-mix(in oklab, var(--primary) 65%, transparent);
+  background: color-mix(in oklab, var(--primary) 7%, var(--background));
+}
+.wise-planning .mitigation .related-attacks {
+  font: 10px/1.7 var(--aw-mono);
+  color: var(--primary);
+  margin-top: 8px;
+}
+.wise-planning .custom-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.wise-planning .defense-details {
+  position: static;
+}
+.wise-planning .defense-grid .attack-list {
+  position: sticky;
+  top: 92px;
+  max-height: calc(100vh - 115px);
+  overflow-y: auto;
+}
+.wise-planning .report-method {
+  margin-bottom: 16px;
+}
+.wise-planning .report-grid {
+  align-items: stretch;
+}
+.wise-planning .coverage-gauge {
+  min-height: 338px;
+}
+.wise-planning .gauge svg {
+  overflow: visible;
+}
+.wise-planning .tactic-chart {
+  padding: 20px;
+}
+.wise-planning .chart-plot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  margin-top: 12px;
+}
+.wise-planning .chart-gridlines {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 200px;
+  right: 30px;
+  border-inline-start: 1px solid var(--muted-foreground);
+  border-bottom: 1px solid var(--muted-foreground);
+  background: repeating-linear-gradient(to right, transparent 0, transparent calc(25% - 1px), var(--border) calc(25% - 1px), var(--border) 25%);
+  z-index: -1;
+}
+.wise-planning .chart-row {
+  position: relative;
+  grid-template-columns: 190px minmax(0, 1fr);
+  padding-right: 30px;
+  flex: 1;
+  min-height: 64px;
+  outline: none;
+}
+.wise-planning .chart-row:hover, .wise-planning .chart-row:focus-visible {
+  background: var(--secondary);
+}
+.wise-planning .chart-row:focus-visible {
+  outline: 1px solid var(--primary);
+  outline-offset: -1px;
+}
+.wise-planning .chart-row > span {
+  line-height: 1.2;
+}
+.wise-planning .chart-track {
+  background: none;
+}
+.wise-planning .chart-tooltip {
+  position: absolute;
+  right: 40px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12px;
+  z-index: 5;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3333333333);
+  pointer-events: none;
+  min-width: 150px;
+  background: var(--popover);
+}
+.wise-planning .chart-tooltip span, .wise-planning .chart-tooltip strong {
+  display: block;
+}
+.wise-planning .chart-tooltip strong {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.wise-planning .chart-axis {
+  margin-left: 200px;
+  margin-right: 30px;
+  padding-top: 5px;
+}
+.wise-planning .color-blind .technique-card.selected:not([data-risk=missing]) {
+  border-width: 2px;
+}
+.wise-planning .color-blind .technique-card[data-risk=medium] {
+  border-style: dashed;
+}
+.wise-planning .color-blind .technique-card[data-risk=high] {
+  border-style: double;
+  border-width: 4px;
+}
+@media (max-width: 1023px) {
+  .wise-planning .defense-grid .attack-list {
+    position: static;
+    max-height: none;
+  }
+}
+@media (max-width: 600px) {
+  .wise-planning .filtered-matrix .technique-grid {
+    grid-template-columns: 1fr;
+  }
+  .wise-planning .filtered-matrix .tactic-heading {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .wise-planning .defense-filters {
+    flex-wrap: wrap;
+  }
+  .wise-planning .defense-search {
+    flex-basis: 100%;
+  }
+  .wise-planning .defense-filters select {
+    width: 100%;
+  }
+  .wise-planning .chart-row {
+    grid-template-columns: 100px minmax(0, 1fr);
+    padding-right: 12px;
+  }
+  .wise-planning .chart-gridlines {
+    left: 110px;
+    right: 12px;
+  }
+  .wise-planning .chart-axis {
+    margin-left: 110px;
+    margin-right: 12px;
+  }
+  .wise-planning .chart-tooltip {
+    right: 16px;
+    max-width: 180px;
+    font-size: 10px;
+  }
+  .wise-planning .report-grid {
+    gap: 12px;
+  }
+}
+.wise-planning .attack-page {
+  min-height: calc(100dvh - 180px);
+}
+.wise-planning .mitigation[data-defense=low] {
+  --defense-color:var(--danger);
+}
+.wise-planning .mitigation[data-defense=medium] {
+  --defense-color:var(--warning);
+}
+.wise-planning .mitigation[data-defense=high] {
+  --defense-color:var(--success);
+}
+.wise-planning .mitigation.chosen:not([data-defense=missing]) {
+  border-color: var(--defense-color);
+  background: color-mix(in oklab, var(--defense-color) 11%, var(--background));
+  box-shadow: 0 0 16px color-mix(in oklab, var(--defense-color) 10%, transparent);
+}
+.wise-planning .mitigation:not([data-defense=missing]) .defense-score {
+  color: var(--defense-color);
+}
+.wise-planning .defense-score {
+  display: inline-block;
+  margin: 8px 0 0;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+.wise-planning .defense-links {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+.wise-planning .defense-links h3 {
+  font-size: 13px;
+}
+.wise-planning .defense-links label {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  border: 1px solid var(--border);
+  padding: 8px;
+  border-radius: 8px;
+  margin: 8px 0;
+  font-size: 11px;
+}
+.wise-planning .defense-links b {
+  font-family: var(--aw-mono);
+  color: var(--primary);
+}
+.wise-planning .defense-links small {
+  display: block;
+}
+.wise-planning .defense-links input {
+  accent-color: var(--primary);
+  margin-top: 4px;
+}
+.wise-planning .formula-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+}
+.wise-planning .formula-toolbar label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  min-width: 260px;
+}
+.wise-planning .formula-toolbar code {
+  font: 16px var(--aw-mono);
+  color: var(--primary);
+  background: var(--secondary);
+  padding: 12px 18px;
+  border-radius: 8px;
+}
+.wise-planning .formula-toolbar > span {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.wise-planning .chart-description {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  margin-top: 6px;
+}
+.wise-planning .signed-track {
+  position: relative;
+  overflow: visible;
+  height: 32px;
+}
+.wise-planning .signed-track .signed-bar {
+  position: absolute;
+  top: 5px;
+  height: 22px;
+  border-radius: 5px;
+  min-width: 3px;
+}
+.wise-planning .signed-track .zero-line {
+  position: absolute;
+  top: -16px;
+  bottom: -16px;
+  width: 1px;
+  background: var(--muted-foreground);
+  opacity: 0.6;
+}
+.wise-planning .unrated-bar {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wise-planning .result-number {
+  position: absolute;
+  right: 4px;
+  top: -15px;
+  font: 11px var(--aw-mono);
+  color: var(--foreground);
+}
+.wise-planning .formula-result, .wise-planning .combined-defense {
+  font-family: var(--aw-mono);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.wise-planning .formula-status {
+  border-color: currentColor;
+  background: transparent;
+}
+.wise-planning .related-attacks small {
+  display: block;
+  font: 10px/1.5 var(--aw-font);
+  margin-top: 4px;
+}
+.wise-planning .defense-details .mitigation {
+  transition: border-color 200ms, background 200ms;
+}
+.wise-planning .score-drawer:has(.defense-links) {
+  max-height: calc(100dvh - 160px);
+}
+@media (max-width: 600px) {
+  .wise-planning .formula-toolbar label {
+    min-width: 0;
+    width: 100%;
+  }
+  .wise-planning .formula-toolbar select {
+    width: 100%;
+  }
+  .wise-planning .score-drawer:has(.defense-links) {
+    max-height: calc(100dvh - 180px);
+  }
+}
+.wise-planning .mitigation.d3fend {
+  border-color: color-mix(in oklab, var(--primary) 25%, var(--border));
+}
+.wise-planning .related-attacks .d3fend-evidence {
+  color: var(--muted-foreground);
+  font: 10px/1.5 var(--aw-mono);
+  margin-top: 0;
+  padding-inline-start: 12px;
+}
+.wise-planning .d3fend-empty {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin: 8px 0;
+}
+.wise-planning .defense-source {
+  font-size: 10px;
+  margin-inline: 4px;
+}
+.wise-planning .source-badge {
+  font-size: 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 8px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.wise-planning .source-badge[data-source=d3fend] {
+  color: var(--primary);
+  border-color: color-mix(in oklab, var(--primary) 45%, transparent);
+}
+.wise-planning .source-badge[data-source=custom] {
+  color: var(--violet);
+  border-color: color-mix(in oklab, var(--violet) 45%, transparent);
+}
+.wise-planning .custom-editor {
+  margin: 12px 0;
+}
+.wise-planning .custom-attacks {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 12px 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.wise-planning .custom-attacks legend {
+  font-size: 12px;
+  padding: 0 4px;
+}
+.wise-planning .custom-attacks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  font-size: 12px;
+}
+.wise-planning .custom-attacks input {
+  width: auto;
+  display: inline;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.wise-planning .custom-attacks b {
+  font-family: var(--aw-mono);
+  color: var(--primary);
+}
+.wise-planning .custom-editor #custom-score {
+  width: 100px;
+}
